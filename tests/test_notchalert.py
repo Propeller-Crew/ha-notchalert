@@ -20,7 +20,7 @@ KEY = "na_TEST_not_a_real_key_000000000000"
 NOW = 1793877000
 
 QUIET_PLACE = {
-    "id": "0", "name": "Ірпінь", "label": "ІРПІНЬ",
+    "id": "0", "name": "Ірпінь", "label": "ІРПІНЬ", "oblast": "Київська область", "raion": "Бучанський",
     "alert": {"fresh": True, "on": False},
     "near": {"fresh": True, "on": False},
     "sky": {"fresh": True, "targets": 0, "approach": 0, "away": 0, "shot_down": 0, "weapons": [], "quiet_min": 40, "window_min": 60},
@@ -140,6 +140,20 @@ async def test_no_data_is_unavailable_not_all_clear(hass: HomeAssistant, aioclie
     await tick(hass, aioclient_mock, body(stale))
     assert hass.states.get("binary_sensor.irpin_air_raid_alert").state == STATE_UNAVAILABLE
     assert ended == []
+
+
+async def test_place_shows_what_the_server_counts(hass: HomeAssistant, aioclient_mock):
+    # 25.11: HA вдома в Ізмаїльському районі показував тривогу Полтавщини — апка переписала місце ключа, а назва
+    # інтеграції лишилась старою. Сутність «Місце» показує те, що рахує сервер, і не гасне, коли тривога «не знаємо».
+    await setup(hass, aioclient_mock)
+    st = hass.states.get("sensor.irpin_place")
+    assert (st.state, st.attributes["oblast"], st.attributes["raion"]) == ("Ірпінь", "Київська область", "Бучанський")
+    moved = {**copy.deepcopy(QUIET_PLACE), "name": "Полтава", "oblast": "Полтавська область", "raion": "Полтавський",
+             "alert": {"fresh": False}}
+    await tick(hass, aioclient_mock, body(moved))
+    st = hass.states.get("sensor.irpin_place")
+    assert (st.state, st.attributes["oblast"]) == ("Полтава", "Полтавська область")
+    assert hass.states.get("binary_sensor.irpin_air_raid_alert").state == STATE_UNAVAILABLE
 
 
 async def test_304_keeps_data(hass: HomeAssistant, aioclient_mock):

@@ -50,6 +50,17 @@
       }
     },
     "sensor": {
+      "place": {
+        "name": "Place",
+        "state_attributes": {
+          "oblast": {
+            "name": "Oblast"
+          },
+          "raion": {
+            "name": "Raion"
+          }
+        }
+      },
       "alert_level": {
         "name": "Alert level",
         "state": {

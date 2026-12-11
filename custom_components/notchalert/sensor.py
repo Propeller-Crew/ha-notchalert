@@ -24,7 +24,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: NotchAlertConfigEntry,
                             async_add_entities: AddConfigEntryEntitiesCallback) -> None:
     c = entry.runtime_data
     place = c.data["place"]
-    entities: list[SensorEntity] = [LevelSensor(c), ThreatsSensor(c), AlertSinceSensor(c), LastClearSensor(c)]
+    entities: list[SensorEntity] = [PlaceSensor(c), LevelSensor(c), ThreatsSensor(c), AlertSinceSensor(c), LastClearSensor(c)]
     if "near" in place:
         entities.append(DroneDistanceSensor(c))
     if "power" in place:
@@ -32,6 +32,30 @@ async def async_setup_entry(hass: HomeAssistant, entry: NotchAlertConfigEntry,
     if "sky" in place:
         entities.append(SkyTargetsSensor(c))
     async_add_entities(entities)
+
+
+class PlaceSensor(NotchAlertEntity, SensorEntity):
+    """Яке місце зараз рахує сервер для ключа: назва з апки, атрибутами — область і район. Назва інтеграції лишається
+    тією, що була при підключенні, а місце ключа апка може змінити. 25.11 HA вдома в Ізмаїльському районі показував
+    тривогу Полтавщини (апка переписала місце на GPS телефона), і ніде не було видно, що місце вже не те."""
+
+    _attr_icon = "mdi:map-marker"
+
+    def __init__(self, c) -> None:
+        super().__init__(c, "place")
+
+    @property
+    def available(self) -> bool:
+        # Місце — з ключа, а не з даних тривоги: воно відоме й тоді, коли тривога на мить «не знаємо».
+        return self.coordinator.last_update_success and bool(self.place)
+
+    @property
+    def native_value(self) -> str | None:
+        return self.place.get("name") or self.place.get("raion") or self.place.get("oblast")
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return {"oblast": self.place.get("oblast"), "raion": self.place.get("raion")}
 
 
 class LevelSensor(NotchAlertEntity, SensorEntity):

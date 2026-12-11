@@ -50,6 +50,17 @@
       }
     },
     "sensor": {
+      "place": {
+        "name": "Місце",
+        "state_attributes": {
+          "oblast": {
+            "name": "Область"
+          },
+          "raion": {
+            "name": "Район"
+          }
+        }
+      },
       "alert_level": {
         "name": "Рівень тривоги",
         "state": {

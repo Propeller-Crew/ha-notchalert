@@ -1,3 +1,12 @@
+## v0.3.0
+
+Сутність «Місце» / Place entity.
+
+- Нова сутність «Місце»: яке місце зараз рахує сервіс для вашого ключа, атрибутами — область і район. Тепер одразу
+  видно, якщо місце ключа змінилось.
+- New «Place» sensor: the place the service currently uses for your key, with `oblast` and `raion` attributes, so a
+  changed place is visible right away.
+
 ## v0.2.0
 
 Картка для панелі / Dashboard card.
