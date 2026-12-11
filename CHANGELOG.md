@@ -1,3 +1,7 @@
+## v0.3.1
+
+Картка показує правильну версію / The card reports the right version.
+
 ## v0.3.0
 
 Сутність «Місце» / Place entity.
